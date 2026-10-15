@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Platypus-Android</string>
+    <string name="welcome_message">Your Compose app is ready.</string>
+    <string name="refresh_sample">Reload JSON sample</string>
+    <string name="sample_loaded">Loaded %1$s using coroutines and JSON serialization.</string>
+</resources>
