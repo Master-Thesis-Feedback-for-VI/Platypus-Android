@@ -31,9 +31,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.dayvil.platypus_android.R
+import com.github.dayvil.platypus_android.ui.theme.HighContrastButton
 import java.text.NumberFormat
 
 @Composable
@@ -55,13 +55,13 @@ fun PlatypusApp(viewModel: SettingsViewModel = viewModel()) {
         topBar = {
             if (profile == null) {
                 Row(
-                    Modifier.windowInsetsPadding(WindowInsets.statusBars).fillMaxWidth().padding(horizontal = 12.dp),
-                    horizontalArrangement = Arrangement.End,
+                    Modifier.windowInsetsPadding(WindowInsets.statusBars).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
                 ) {
-                    IconButton(onClick = viewModel::undoDelete, enabled = viewModel.canUndo) {
+                    HighContrastButton(onClick = viewModel::undoDelete, enabled = viewModel.canUndo, toolbar = true) {
                         Icon(Icons.AutoMirrored.Filled.Undo, stringResource(R.string.undo_deletion))
                     }
-                    IconButton(onClick = { viewModel.addProfile(baseName) }) {
+                    HighContrastButton(onClick = { viewModel.addProfile(baseName) }, toolbar = true) {
                         Icon(Icons.Default.Add, stringResource(R.string.add_profile), tint = MaterialTheme.colorScheme.primary)
                     }
                 }
@@ -98,14 +98,19 @@ private fun ProfileList(model: SettingsViewModel, modifier: Modifier, onEdit: (I
         }
         items(model.profiles, key = { it.id }) { profile ->
             val active = profile.id == model.activeId
-            Surface(shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(bottom = 2.dp)) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 10.dp),
+            ) {
                 Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     val switchLabel = stringResource(R.string.profile_named, profile.name)
                     val status = stringResource(if (active) R.string.active else R.string.inactive)
                     Switch(
                         checked = active, onCheckedChange = { model.activate(profile.id) },
                         enabled = !active && model.profiles.size > 1,
-                        colors = iosSwitchColors(),
+                        colors = highContrastSwitchColors(),
                         modifier = Modifier.semantics { contentDescription = switchLabel; stateDescription = status },
                     )
                     val editLabel = stringResource(R.string.edit_profile, profile.name)
@@ -121,11 +126,11 @@ private fun ProfileList(model: SettingsViewModel, modifier: Modifier, onEdit: (I
                             }.padding(start = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(profile.name, Modifier.weight(1f), fontSize = 17.sp)
+                        Text(profile.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (model.profiles.size > 1) {
-                        IconButton(onClick = { pendingDeletion = profile }) {
+                        HighContrastButton(onClick = { pendingDeletion = profile }, modifier = Modifier.padding(4.dp)) {
                             Icon(Icons.Default.DeleteOutline, stringResource(R.string.delete_named, profile.name),
                                 tint = MaterialTheme.colorScheme.error)
                         }
@@ -140,11 +145,11 @@ private fun ProfileList(model: SettingsViewModel, modifier: Modifier, onEdit: (I
             title = { Text(stringResource(R.string.delete_named, profile.name)) },
             text = { Text(stringResource(R.string.delete_message)) },
             confirmButton = {
-                TextButton(onClick = { model.deleteProfile(profile.id); pendingDeletion = null }) {
+                HighContrastButton(onClick = { model.deleteProfile(profile.id); pendingDeletion = null }) {
                     Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { pendingDeletion = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { HighContrastButton(onClick = { pendingDeletion = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -157,13 +162,14 @@ private fun ActiveProfileBar(model: SettingsViewModel) {
         Modifier.navigationBarsPadding().fillMaxWidth().padding(16.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(shape = RoundedCornerShape(28.dp), shadowElevation = 2.dp) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
-                IconButton(onClick = { model.cycle(-1) }, enabled = model.profiles.size > 1) {
+        Surface(shape = RoundedCornerShape(28.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HighContrastButton(onClick = { model.cycle(-1) }, enabled = model.profiles.size > 1) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.previous_profile))
                 }
                 Text(model.activeProfile.name,
-                    Modifier.widthIn(min = 120.dp, max = 220.dp).padding(horizontal = 12.dp, vertical = 8.dp)
+                     Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 8.dp)
                         .semantics {
                             contentDescription = announcement
                             liveRegion = LiveRegionMode.Polite
@@ -172,7 +178,7 @@ private fun ActiveProfileBar(model: SettingsViewModel) {
                             )
                         },
                     textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
-                IconButton(onClick = { model.cycle(1) }, enabled = model.profiles.size > 1) {
+                HighContrastButton(onClick = { model.cycle(1) }, enabled = model.profiles.size > 1) {
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, next)
                 }
             }
@@ -192,10 +198,11 @@ private fun EditorBar(
         if (onRename(profile.id, draft)) focus.clearFocus() else error = true
     }
     Row(
-        Modifier.windowInsetsPadding(WindowInsets.statusBars).fillMaxWidth().padding(end = 8.dp),
+        Modifier.windowInsetsPadding(WindowInsets.statusBars).fillMaxWidth().padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        IconButton(onClick = onBack) {
+        HighContrastButton(onClick = onBack, toolbar = true) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = MaterialTheme.colorScheme.primary)
         }
         if (detectionScreen) {
@@ -203,17 +210,20 @@ private fun EditorBar(
                 else stringResource(R.string.location_detection_settings, stringResource(location.label)),
                 Modifier.weight(1f).padding(vertical = 12.dp).semantics { heading() },
                 textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.width(48.dp))
         } else {
+            val profileNameLabel = stringResource(R.string.profile_name)
             OutlinedTextField(
                 value = draft, onValueChange = { draft = it },
-                modifier = Modifier.weight(1f).padding(vertical = 6.dp),
-                label = { Text(stringResource(R.string.profile_name)) },
-                singleLine = true, shape = RoundedCornerShape(24.dp),
+                modifier = Modifier.weight(1f).padding(vertical = 6.dp)
+                    .semantics { contentDescription = profileNameLabel },
+                singleLine = true, shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedBorderColor = MaterialTheme.colorScheme.primary,
+                ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { save() }),
             )
-            TextButton(onClick = { save() }) { Text(stringResource(R.string.done)) }
+            HighContrastButton(onClick = { save() }) { Text(stringResource(R.string.done)) }
         }
     }
     if (error) AlertDialog(
@@ -221,7 +231,7 @@ private fun EditorBar(
         title = { Text(if (draft.trim().isEmpty()) stringResource(R.string.empty_name)
             else stringResource(R.string.name_exists, draft.trim())) },
         text = { Text(stringResource(R.string.choose_name)) },
-        confirmButton = { TextButton(onClick = { draft = profile.name; error = false }) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { HighContrastButton(onClick = { draft = profile.name; error = false }) { Text(stringResource(R.string.ok)) } },
     )
 }
 
@@ -232,7 +242,7 @@ private fun ProfileForm(
 ) {
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Group {
+            Group(color = MaterialTheme.colorScheme.surfaceContainerHighest) {
                 NavigationRow(stringResource(R.string.default_detection_settings),
                     hint = stringResource(R.string.default_settings_hint)) { onOpen(null) }
             }
@@ -241,21 +251,16 @@ private fun ProfileForm(
                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         item { SectionHeading(stringResource(R.string.locations)) }
-        item {
-            Group {
-                Location.entries.forEachIndexed { index, location ->
-                    key(location) {
-                        val name = stringResource(location.label)
-                        if (index > 0) Divider()
-                        ToggleRow(name, location in profile.enabledLocations,
-                            accessibilityLabel = stringResource(R.string.enable_location, name),
-                            hint = stringResource(R.string.location_hint),
-                            onChange = { onEnable(location, it) })
-                        if (location in profile.enabledLocations) {
-                            Divider()
-                            NavigationRow(stringResource(R.string.edit_location, name)) { onOpen(location) }
-                        }
-                    }
+        items(Location.entries, key = { it.name }) { location ->
+            Group(color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                val name = stringResource(location.label)
+                ToggleRow(name, location in profile.enabledLocations,
+                    accessibilityLabel = stringResource(R.string.enable_location, name),
+                    hint = stringResource(R.string.location_hint),
+                    onChange = { onEnable(location, it) })
+                if (location in profile.enabledLocations) {
+                    Divider()
+                    NavigationRow(stringResource(R.string.edit_location, name)) { onOpen(location) }
                 }
             }
         }
@@ -273,8 +278,14 @@ private fun DetectionForm(
             val name = stringResource(type.label)
             val value = settings.getValue(type)
             Column {
-                SectionHeading(name)
-                Group {
+                Text(
+                    name,
+                    Modifier.padding(start = 16.dp, bottom = 8.dp, top = 8.dp).semantics { heading() },
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                )
+                Group(color = MaterialTheme.colorScheme.surfaceContainerHighest) {
                     SoundRow(name, value.sound) { onChange(type, value.copy(sound = it, volume = .5f, direction = false, distance = false)) }
                     if (value.sound != Sound.Off) {
                         Divider()
@@ -313,9 +324,15 @@ private fun DetectionForm(
 }
 
 @Composable
-private fun Group(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-        Column(content = content)
+private fun Group(
+    color: Color = MaterialTheme.colorScheme.surface,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth(),
+        color = color, contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Column(modifier = Modifier.padding(vertical = 12.dp), content = content)
     }
 }
 
@@ -332,19 +349,22 @@ private fun Divider() {
 
 @Composable
 private fun NavigationRow(label: String, hint: String? = null, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClickLabel = hint, onClick = onClick)
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(onClickLabel = hint, onClick = onClick)
         .padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), fontSize = 17.sp)
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun iosSwitchColors() = SwitchDefaults.colors(
-    checkedTrackColor = Color(0xFF248A3D), checkedThumbColor = Color.White,
-    checkedBorderColor = Color.Transparent, uncheckedBorderColor = Color.Transparent,
-    uncheckedTrackColor = MaterialTheme.colorScheme.outlineVariant, uncheckedThumbColor = Color.White,
-    disabledCheckedTrackColor = Color(0xFF248A3D), disabledCheckedThumbColor = Color.White,
+private fun highContrastSwitchColors() = SwitchDefaults.colors(
+    checkedTrackColor = MaterialTheme.colorScheme.primary, checkedThumbColor = Color.Black,
+    checkedBorderColor = MaterialTheme.colorScheme.primary, uncheckedBorderColor = Color.White,
+    uncheckedTrackColor = Color.Black, uncheckedThumbColor = Color.White,
+    disabledCheckedTrackColor = MaterialTheme.colorScheme.primary, disabledCheckedThumbColor = Color.Black,
+    disabledCheckedBorderColor = MaterialTheme.colorScheme.primary,
+    disabledUncheckedTrackColor = Color.Black, disabledUncheckedThumbColor = Color.White,
+    disabledUncheckedBorderColor = Color.White,
 )
 
 @Composable
@@ -354,7 +374,7 @@ private fun ToggleRow(
     icon: ImageVector? = null, onChange: (Boolean) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        Modifier.fillMaxWidth().heightIn(min = 60.dp)
             .toggleable(checked, role = Role.Switch, onValueChange = onChange)
             .semantics { contentDescription = accessibilityLabel; if (hint != null) onClick(label = hint, action = null) }
             .padding(horizontal = 16.dp, vertical = 6.dp),
@@ -362,11 +382,11 @@ private fun ToggleRow(
     ) {
         if (icon != null) Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f)) {
-            Text(label, fontSize = 17.sp, modifier = Modifier.clearAndSetSemantics {})
+            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.clearAndSetSemantics {})
             if (description != null) Text(description, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked, onCheckedChange = null, colors = iosSwitchColors())
+        Switch(checked, onCheckedChange = null, colors = highContrastSwitchColors())
     }
 }
 
@@ -377,15 +397,17 @@ private fun SoundRow(detection: String, sound: Sound, onChange: (Sound) -> Unit)
     val selected = stringResource(sound.label)
     Box {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            Modifier.fillMaxWidth().heightIn(min = 60.dp)
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.sound_hint)) { expanded = true }
                 .semantics(mergeDescendants = true) { contentDescription = label; stateDescription = selected }
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(Icons.AutoMirrored.Filled.VolumeUp, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
-            Text(stringResource(R.string.sound), Modifier.weight(1f).clearAndSetSemantics {}, fontSize = 17.sp)
-            Text(selected, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clearAndSetSemantics {})
+            Column(Modifier.weight(1f).clearAndSetSemantics {}) {
+                Text(stringResource(R.string.sound), style = MaterialTheme.typography.bodyLarge)
+                Text(selected, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Icon(Icons.Default.UnfoldMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
@@ -409,7 +431,7 @@ private fun PercentRow(
     val percent = NumberFormat.getPercentInstance().format(value)
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(Modifier.clearAndSetSemantics {}) {
-            Text(label, Modifier.weight(1f), fontSize = 17.sp)
+            Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             Text(percent, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
