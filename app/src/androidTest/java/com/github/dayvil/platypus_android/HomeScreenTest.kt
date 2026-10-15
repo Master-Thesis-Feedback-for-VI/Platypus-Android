@@ -1,35 +1,62 @@
 package com.github.dayvil.platypus_android
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import com.github.dayvil.platypus_android.ui.HomeScreen
-import com.github.dayvil.platypus_android.ui.HomeUiState
+import com.github.dayvil.platypus_android.ui.PlatypusApp
+import com.github.dayvil.platypus_android.ui.SettingsViewModel
 import com.github.dayvil.platypus_android.ui.theme.PlatypusTheme
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
 class HomeScreenTest {
-    @get:Rule
-    val composeRule = createComposeRule()
+    @get:Rule val composeRule = createComposeRule()
+    private lateinit var model: SettingsViewModel
 
-    @Test
-    fun homeScreenDisplaysSampleAndHandlesReload() {
-        var reloaded = false
+    private fun launch() {
         composeRule.setContent {
-            PlatypusTheme(dynamicColor = false) {
-                HomeScreen(
-                    uiState = HomeUiState(name = "Platypus", json = """{"name":"Platypus"}"""),
-                    onReload = { reloaded = true },
-                )
-            }
+            PlatypusTheme { PlatypusApp(model) }
         }
+    }
 
-        composeRule.onNodeWithText("Your Compose app is ready.").assertIsDisplayed()
-        composeRule.onNodeWithText("""{"name":"Platypus"}""").assertIsDisplayed()
-        composeRule.onNodeWithText("Reload JSON sample").performClick()
-        assertTrue(reloaded)
+    @org.junit.Before fun reset() { model = SettingsViewModel() }
+
+    @Test fun profilesCanBeAddedActivatedDeletedAndRestored() {
+        launch()
+        composeRule.onNodeWithText("Available Profiles").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Add profile").performClick()
+        composeRule.onNodeWithContentDescription("Profile Profile 1").performClick()
+        composeRule.onNodeWithContentDescription("Active profile: Profile 1").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Delete Profile 1").performClick()
+        composeRule.onNodeWithText("Delete", useUnmergedTree = true).performClick()
+        composeRule.onNodeWithContentDescription("Edit Profile 1").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Undo profile deletion").performClick()
+        composeRule.onNodeWithContentDescription("Edit Profile 1").assertIsDisplayed()
+    }
+
+    @Test fun locationOverridesAndSoundOptionsExpand() {
+        launch()
+        composeRule.onNodeWithContentDescription("Edit Default").performClick()
+        composeRule.onNodeWithContentDescription("Enable Forest settings").performClick()
+        composeRule.onNodeWithText("Edit Forest settings").performClick()
+        composeRule.onNodeWithContentDescription("Person volume").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Person sound").performClick()
+        composeRule.onNodeWithText("Text to speech").performClick()
+        composeRule.onNodeWithContentDescription("Person direction announcements").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Person sound").performClick()
+        composeRule.onNodeWithText("Off").performClick()
+        composeRule.onNodeWithContentDescription("Person volume").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Person haptics").performClick()
+        composeRule.onNodeWithContentDescription("Person haptic intensity").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Person grouped feedback").assertDoesNotExist()
+    }
+
+    @Test fun slidersExposeAdjustableSemantics() {
+        launch()
+        composeRule.onNodeWithContentDescription("Edit Default").performClick()
+        composeRule.onNodeWithText("Default detection settings").performClick()
+        composeRule.onNodeWithContentDescription("Person volume")
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(.8f) }
+        composeRule.onNodeWithContentDescription("Person volume")
+            .assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.StateDescription, "80%"))
     }
 }

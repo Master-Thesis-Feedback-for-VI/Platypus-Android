@@ -1,42 +1,20 @@
 # Platypus Android
 
-Jetpack Compose starter using Material 3, dynamic colors, dark mode, edge-to-edge
-layout, previews, and Material icons (including the extended icon set).
+Jetpack Compose visual prototype of the supplied iOS profile/settings screens.
+Uses iOS-like grouped forms, blue actions, green switches, and light/dark themes.
 
-## Included libraries
+## Prototype
 
-- Compose dependencies aligned with the Compose BOM.
-- Lifecycle-aware state collection, ViewModels, and Kotlin coroutines/Flow.
-- Kotlin serialization compiler plugin and JSON runtime.
-- Navigation Compose for routing and Preferences DataStore for local settings.
-- JUnit, coroutine test utilities, and Compose UI testing.
+- Add, activate, rename, delete, undo deletion, and cycle through profiles.
+- Edit default detection settings and enable independent settings for all nine locations.
+- Configure Person, Car, Cyclist, Bicycle, and Bench with conditional sound,
+  volume, speech options, haptics, intensity, and grouped feedback controls.
+- English and German follow the device language.
+- TalkBack support includes named switches, heading navigation, percentage sliders,
+  profile-change live announcements, and custom profile actions.
 
-AGP 9 provides built-in Kotlin support; no `org.jetbrains.kotlin.android` plugin
-is needed. Compose and serialization plugins match AGP's Kotlin version. Versions
-are centralized in `gradle/libs.versions.toml`. Existing SDK targets are unchanged.
-
-## JSON
-
-Annotate models with `@Serializable` and use the shared `data/AppJson.kt` instance:
-
-```kotlin
-import kotlinx.serialization.encodeToString
-
-val json = AppJson.encodeToString(WelcomeMessage("Platypus"))
-val message = AppJson.decodeFromString<WelcomeMessage>(json)
-```
-
-The starter screen demonstrates both operations in a `viewModelScope` coroutine
-and collects its `StateFlow` using `collectAsStateWithLifecycle()`.
-
-## Build and test
-
-Use Android Studio's Gradle JDK (configured by the project's daemon JVM settings)
-and install Android SDK 37.
-
-```sh
-./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
-./gradlew :app:connectedDebugAndroidTest
-```
-
-The second command requires an emulator or device running API 36 or newer.
+All changes are in memory (retained across rotation, reset on app process restart).
+There is no camera, detection, audio playback, vibration engine, or backend.
+Android TalkBack is the equivalent of iOS VoiceOver; VoiceOver itself is not
+available on Android. A manual TalkBack pass is recommended on a physical device,
+especially after revealing/hiding options and using the sound menu.
