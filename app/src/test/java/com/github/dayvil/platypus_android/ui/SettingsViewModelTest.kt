@@ -4,6 +4,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SettingsViewModelTest {
+    @Test fun newProfilesUseLocalizedBaseAndFirstAvailableNumber() {
+        for (baseName in listOf("New Profile", "Neues Profil")) {
+            val model = SettingsViewModel()
+            model.addProfile(baseName)
+            model.addProfile(baseName)
+            assertEquals("$baseName - 1", model.profiles[1].name)
+            assertEquals("$baseName - 2", model.profiles[2].name)
+            model.deleteProfile(1)
+            model.addProfile(baseName)
+            assertEquals("$baseName - 1", model.profiles.last().name)
+        }
+    }
+
     @Test fun lastProfileCannotBeDeleted() {
         val model = SettingsViewModel()
         model.deleteProfile(0)
@@ -16,7 +29,7 @@ class SettingsViewModelTest {
         model.addProfile("Profile")
         model.cycle(-1)
         val active = model.activeId
-        assertEquals("Profile 1", model.activeProfile.name)
+        assertEquals("Profile - 1", model.activeProfile.name)
         model.deleteProfile(active)
         assertEquals(0, model.activeId)
         model.undoDelete()

@@ -55,8 +55,8 @@ class SettingsViewModel : ViewModel() {
 
     fun addProfile(baseName: String) {
         var number = 1
-        while (profiles.any { it.name == "$baseName $number" }) number++
-        profiles = profiles + PrototypeProfile(nextId++, "$baseName $number")
+        while (profiles.any { it.name == "$baseName - $number" }) number++
+        profiles = profiles + PrototypeProfile(nextId++, "$baseName - $number")
     }
 
     fun activate(id: Int) {

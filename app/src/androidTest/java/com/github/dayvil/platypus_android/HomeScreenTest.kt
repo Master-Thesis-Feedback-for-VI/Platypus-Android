@@ -24,13 +24,13 @@ class HomeScreenTest {
         launch()
         composeRule.onNodeWithText("Available Profiles").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Add profile").performClick()
-        composeRule.onNodeWithContentDescription("Profile Profile 1").performClick()
-        composeRule.onNodeWithContentDescription("Active profile: Profile 1").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Delete Profile 1").performClick()
+        composeRule.onNodeWithContentDescription("Profile New Profile - 1").performClick()
+        composeRule.onNodeWithContentDescription("Active profile: New Profile - 1").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Delete New Profile - 1").performClick()
         composeRule.onNodeWithText("Delete", useUnmergedTree = true).performClick()
-        composeRule.onNodeWithContentDescription("Edit Profile 1").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Edit New Profile - 1").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Undo profile deletion").performClick()
-        composeRule.onNodeWithContentDescription("Edit Profile 1").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Edit New Profile - 1").assertIsDisplayed()
     }
 
     @Test fun locationOverridesAndSoundOptionsExpand() {

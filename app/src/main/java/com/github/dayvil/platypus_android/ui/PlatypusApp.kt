@@ -38,7 +38,7 @@ import java.text.NumberFormat
 
 @Composable
 fun PlatypusApp(viewModel: SettingsViewModel = viewModel()) {
-    val baseName = stringResource(R.string.profile)
+    val baseName = stringResource(R.string.new_profile)
     var profileId by rememberSaveable { mutableStateOf<Int?>(null) }
     var detectionScreen by rememberSaveable { mutableStateOf(false) }
     var locationName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -230,7 +230,7 @@ private fun EditorBar(
         onDismissRequest = { error = false },
         title = { Text(if (draft.trim().isEmpty()) stringResource(R.string.empty_name)
             else stringResource(R.string.name_exists, draft.trim())) },
-        text = { Text(stringResource(R.string.choose_name)) },
+        text = { Text(stringResource(if (draft.trim().isEmpty()) R.string.choose_name else R.string.choose_different_name)) },
         confirmButton = { HighContrastButton(onClick = { draft = profile.name; error = false }) { Text(stringResource(R.string.ok)) } },
     )
 }
