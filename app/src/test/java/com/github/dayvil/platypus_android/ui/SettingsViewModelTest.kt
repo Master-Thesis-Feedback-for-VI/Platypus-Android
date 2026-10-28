@@ -8,10 +8,11 @@ class SettingsViewModelTest {
         for (baseName in listOf("New Profile", "Neues Profil")) {
             val model = SettingsViewModel()
             model.addProfile(baseName)
+            val first = model.profiles.last()
             model.addProfile(baseName)
-            assertEquals("$baseName - 1", model.profiles[1].name)
-            assertEquals("$baseName - 2", model.profiles[2].name)
-            model.deleteProfile(1)
+            assertEquals("$baseName - 1", first.name)
+            assertEquals("$baseName - 2", model.profiles.last().name)
+            model.deleteProfile(first.id)
             model.addProfile(baseName)
             assertEquals("$baseName - 1", model.profiles.last().name)
         }
@@ -19,13 +20,16 @@ class SettingsViewModelTest {
 
     @Test fun lastProfileCannotBeDeleted() {
         val model = SettingsViewModel()
-        model.deleteProfile(0)
+        val remainingId = model.profiles.first().id
+        model.profiles.drop(1).forEach { model.deleteProfile(it.id) }
+        model.deleteProfile(remainingId)
         assertEquals(1, model.profiles.size)
-        assertFalse(model.canUndo)
+        assertEquals(remainingId, model.activeId)
     }
 
     @Test fun activationCyclesAndDeletionCanBeUndone() {
         val model = SettingsViewModel()
+        val initialCount = model.profiles.size
         model.addProfile("Profile")
         model.cycle(-1)
         val active = model.activeId
@@ -33,19 +37,20 @@ class SettingsViewModelTest {
         model.deleteProfile(active)
         assertEquals(0, model.activeId)
         model.undoDelete()
-        assertEquals(2, model.profiles.size)
+        assertEquals(initialCount + 1, model.profiles.size)
         assertFalse(model.canUndo)
-        model.cycle(1)
+        model.cycle(-1)
         assertEquals(active, model.activeId)
     }
 
     @Test fun namesMustBeNonemptyAndUnique() {
         val model = SettingsViewModel()
         model.addProfile("Profile")
-        assertFalse(model.rename(1, "  "))
-        assertFalse(model.rename(1, "Default"))
-        assertTrue(model.rename(1, "  Outdoors  "))
-        assertEquals("Outdoors", model.profiles[1].name)
+        val id = model.profiles.last().id
+        assertFalse(model.rename(id, "  "))
+        assertFalse(model.rename(id, model.profiles.first().name))
+        assertTrue(model.rename(id, "  Outdoors  "))
+        assertEquals("Outdoors", model.profiles.last().name)
     }
 
     @Test fun locationSettingsCopyDefaultsButRemainIndependentAndSurviveDisabling() {
@@ -64,9 +69,22 @@ class SettingsViewModelTest {
     @Test fun undoHandlesNamesReusedByNewProfiles() {
         val model = SettingsViewModel()
         model.addProfile("Profile")
-        model.deleteProfile(1)
+        model.deleteProfile(model.profiles.last().id)
         model.addProfile("Profile")
         model.undoDelete()
         assertEquals(model.profiles.size, model.profiles.map { it.name }.distinct().size)
+    }
+
+    @Test fun addedProfileIdsStayUniqueAcrossDeletionAndUndo() {
+        val model = SettingsViewModel()
+        val initialIds = model.profiles.map { it.id }.toSet()
+        model.addProfile("New Profile")
+        val addedId = model.profiles.last().id
+        assertFalse(addedId in initialIds)
+        model.deleteProfile(addedId)
+        model.addProfile("New Profile")
+        assertNotEquals(addedId, model.profiles.last().id)
+        model.undoDelete()
+        assertEquals(model.profiles.size, model.profiles.map { it.id }.distinct().size)
     }
 }

@@ -42,11 +42,19 @@ data class PrototypeProfile(
 
 /** In-memory UI state only: no detection, audio, vibration, or storage services. */
 class SettingsViewModel : ViewModel() {
-    var profiles by mutableStateOf(listOf(PrototypeProfile(0, "Default")))
+    var profiles by mutableStateOf(listOf(
+        PrototypeProfile(0, "Nur Sprache"),
+        PrototypeProfile(1, "Nur Ton"),
+        PrototypeProfile(2, "Nur Vibration"),
+        PrototypeProfile(3, "Minimal"),
+        PrototypeProfile(4, "Bitte Löschen"),
+        PrototypeProfile(5, "Alles Aus"),
+        PrototypeProfile(6, "Volle Information"),
+    ))
         private set
     var activeId by mutableIntStateOf(0)
         private set
-    private var nextId = 1
+    private var nextId = (profiles.maxOfOrNull { it.id } ?: -1) + 1
     private var deleted = emptyList<Pair<Int, PrototypeProfile>>()
     var canUndo by mutableStateOf(false)
         private set
@@ -56,7 +64,7 @@ class SettingsViewModel : ViewModel() {
     fun addProfile(baseName: String) {
         var number = 1
         while (profiles.any { it.name == "$baseName - $number" }) number++
-        profiles = profiles + PrototypeProfile(nextId++, "$baseName - $number")
+        profiles = listOf(PrototypeProfile(nextId++, "$baseName - $number")) + profiles
     }
 
     fun activate(id: Int) {

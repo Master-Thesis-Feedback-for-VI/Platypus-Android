@@ -69,9 +69,6 @@ fun PlatypusApp(viewModel: SettingsViewModel = viewModel()) {
                 EditorBar(profile, detectionScreen, location, back, viewModel::rename)
             }
         },
-        bottomBar = {
-            if (profile == null) ActiveProfileBar(viewModel)
-        },
     ) { padding ->
         when {
             profile == null -> ProfileList(viewModel, Modifier.padding(padding)) { profileId = it }
@@ -151,38 +148,6 @@ private fun ProfileList(model: SettingsViewModel, modifier: Modifier, onEdit: (I
             },
             dismissButton = { HighContrastButton(onClick = { pendingDeletion = null }) { Text(stringResource(R.string.cancel)) } },
         )
-    }
-}
-
-@Composable
-private fun ActiveProfileBar(model: SettingsViewModel) {
-    val announcement = stringResource(R.string.active_profile_named, model.activeProfile.name)
-    val next = stringResource(R.string.next_profile)
-    Row(
-        Modifier.navigationBarsPadding().fillMaxWidth().padding(16.dp),
-        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Surface(shape = RoundedCornerShape(28.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HighContrastButton(onClick = { model.cycle(-1) }, enabled = model.profiles.size > 1) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.previous_profile))
-                }
-                Text(model.activeProfile.name,
-                     Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 8.dp)
-                        .semantics {
-                            contentDescription = announcement
-                            liveRegion = LiveRegionMode.Polite
-                            if (model.profiles.size > 1) customActions = listOf(
-                                CustomAccessibilityAction(next) { model.cycle(1); true },
-                            )
-                        },
-                    textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
-                HighContrastButton(onClick = { model.cycle(1) }, enabled = model.profiles.size > 1) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, next)
-                }
-            }
-        }
     }
 }
 
