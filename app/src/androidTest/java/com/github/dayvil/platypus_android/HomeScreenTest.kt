@@ -50,6 +50,21 @@ class HomeScreenTest {
         composeRule.onNodeWithContentDescription("Person grouped feedback").assertDoesNotExist()
     }
 
+    @Test fun profileNameIsSelectedOnFocus() {
+        launch()
+        composeRule.onNodeWithContentDescription("Edit Default").performClick()
+        val name = composeRule.onNodeWithContentDescription("Profile name")
+        name.performClick()
+        name.assert(SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.TextSelectionRange,
+            androidx.compose.ui.text.TextRange(0, "Default".length),
+        ))
+        name.performTextInput("Outdoors")
+        name.assertTextEquals("Outdoors")
+        composeRule.onNodeWithText("Done").performClick()
+        composeRule.runOnIdle { org.junit.Assert.assertEquals("Outdoors", model.profiles.first().name) }
+    }
+
     @Test fun slidersExposeAdjustableSemantics() {
         launch()
         composeRule.onNodeWithContentDescription("Edit Default").performClick()

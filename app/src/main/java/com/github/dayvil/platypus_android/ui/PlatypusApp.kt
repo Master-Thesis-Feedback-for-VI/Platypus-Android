@@ -22,13 +22,16 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -156,11 +159,17 @@ private fun EditorBar(
     profile: PrototypeProfile, detectionScreen: Boolean, location: Location?,
     onBack: () -> Unit, onRename: (Int, String) -> Boolean,
 ) {
-    var draft by rememberSaveable(profile.id, profile.name) { mutableStateOf(profile.name) }
+    var draft by rememberSaveable(profile.id, profile.name, stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(profile.name))
+    }
+    var nameFocused by remember(profile.id) { mutableStateOf(false) }
+    LaunchedEffect(nameFocused) {
+        if (nameFocused) draft = draft.copy(selection = TextRange(0, draft.text.length))
+    }
     var error by rememberSaveable { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val save = {
-        if (onRename(profile.id, draft)) focus.clearFocus() else error = true
+        if (onRename(profile.id, draft.text)) focus.clearFocus() else error = true
     }
     Row(
         Modifier.windowInsetsPadding(WindowInsets.statusBars).fillMaxWidth().padding(horizontal = 8.dp),
@@ -180,6 +189,7 @@ private fun EditorBar(
             OutlinedTextField(
                 value = draft, onValueChange = { draft = it },
                 modifier = Modifier.weight(1f).padding(vertical = 6.dp)
+                    .onFocusChanged { nameFocused = it.isFocused }
                     .semantics { contentDescription = profileNameLabel },
                 singleLine = true, shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -193,10 +203,10 @@ private fun EditorBar(
     }
     if (error) AlertDialog(
         onDismissRequest = { error = false },
-        title = { Text(if (draft.trim().isEmpty()) stringResource(R.string.empty_name)
-            else stringResource(R.string.name_exists, draft.trim())) },
-        text = { Text(stringResource(if (draft.trim().isEmpty()) R.string.choose_name else R.string.choose_different_name)) },
-        confirmButton = { HighContrastButton(onClick = { draft = profile.name; error = false }) { Text(stringResource(R.string.ok)) } },
+        title = { Text(if (draft.text.trim().isEmpty()) stringResource(R.string.empty_name)
+            else stringResource(R.string.name_exists, draft.text.trim())) },
+        text = { Text(stringResource(if (draft.text.trim().isEmpty()) R.string.choose_name else R.string.choose_different_name)) },
+        confirmButton = { HighContrastButton(onClick = { draft = TextFieldValue(profile.name); error = false }) { Text(stringResource(R.string.ok)) } },
     )
 }
 
